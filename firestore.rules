@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function: check if request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function: check if authenticated user owns the parent farm
+    function isFarmOwner(farmId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/farms/$(farmId)) && 
+        get(/databases/$(database)/documents/farms/$(farmId)).data.farmerId == request.auth.uid;
+    }
+
+    // Helper function: check if authenticated user owns the crop via its parent farm
+    function isCropOwner(cropId) {
+      return isAuthenticated() && 
+        exists(/databases/$(database)/documents/crops/$(cropId)) && 
+        isFarmOwner(get(/databases/$(database)/documents/crops/$(cropId)).data.farmId);
+    }
+
+    // Farmers: Authenticated farmer can access only their own farmer document
+    match /farmers/{farmerId} {
+      allow read, write: if isAuthenticated() && request.auth.uid == farmerId;
+    }
+
+    // Farms: Farmer can access only farms belonging to them
+    match /farms/{farmId} {
+      allow read: if isAuthenticated() && resource.data.farmerId == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.farmerId == request.auth.uid;
+      allow update, delete: if isAuthenticated() && resource.data.farmerId == request.auth.uid;
+    }
+
+    // Crops: Farmer can access only crops belonging to their own farms
+    match /crops/{cropId} {
+      allow read: if isAuthenticated() && isFarmOwner(resource.data.farmId);
+      allow create: if isAuthenticated() && isFarmOwner(request.resource.data.farmId);
+      allow update, delete: if isAuthenticated() && isFarmOwner(resource.data.farmId);
+    }
+
+    // Diagnoses: Farmer can access diagnoses only for crops belonging to their own farms
+    match /diagnoses/{diagnosisId} {
+      allow read: if isAuthenticated() && isCropOwner(resource.data.cropId);
+      allow create: if isAuthenticated() && isCropOwner(request.resource.data.cropId);
+      allow update, delete: if false; // Immutable diagnosis audit history
+    }
+
+    // Alerts: Authenticated users can read alerts; only server/admin should write alerts
+    match /alerts/{alertId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Write-protected; managed via server / Firebase Admin SDK
+    }
+  }
+}

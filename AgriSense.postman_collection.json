@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "AgriSense — Smart Agriculture APIs",
+    "_postman_id": "a89d71c2-3e28-444f-b673-9a3d1b8e4e9f",
+    "description": "Complete Postman collection for AgriSense Problem Statement #3 APIs:\n- Health Check\n- Farmer, Farm & Crop CRUD\n- AI Leaf Disease Image Diagnosis\n- OpenWeatherMap & Short Forecast\n- Deterministic Farm Advisory\n- Smart Irrigation Advisor\n- Regional Pest & Disease Alerts\n- Diagnosis History Log",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "farmerId",
+      "value": "farmer_ramesh_01",
+      "type": "string"
+    },
+    {
+      "key": "farmId",
+      "value": "farm_demo_01",
+      "type": "string"
+    },
+    {
+      "key": "cropId",
+      "value": "crop_rice_01",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "02. Create Farmer Profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"farmer_ramesh_01\",\n  \"name\": \"Ramesh Patel\",\n  \"phone\": \"+919876543210\",\n  \"email\": \"ramesh@example.com\",\n  \"preferredLanguage\": \"te\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/farmers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "farmers"]
+        }
+      }
+    },
+    {
+      "name": "03. Get Farmer Profile by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/farmers/{{farmerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "farmers", "{{farmerId}}"]
+        }
+      }
+    },
+    {
+      "name": "04. Create Farm",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"farmerId\": \"farmer_ramesh_01\",\n  \"name\": \"Green Valley Farm\",\n  \"locationLat\": 17.385,\n  \"locationLng\": 78.4867,\n  \"soilType\": \"loamy\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/farms",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "farms"]
+        }
+      }
+    },
+    {
+      "name": "05. Get Farms by Farmer ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/farms?farmerId={{farmerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "farms"],
+          "query": [
+            { "key": "farmerId", "value": "{{farmerId}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "06. Create Crop Record",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"farmId\": \"farm_demo_01\",\n  \"cropType\": \"Rice\",\n  \"plantingDate\": \"2026-08-20\",\n  \"farmSizeAcres\": 3.5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/crops",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "crops"]
+        }
+      }
+    },
+    {
+      "name": "07. Get Crops by Farm ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/crops?farmId={{farmId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "crops"],
+          "query": [
+            { "key": "farmId", "value": "{{farmId}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08. AI Crop Leaf Diagnosis",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "cropId",
+              "value": "crop_rice_01",
+              "type": "text"
+            },
+            {
+              "key": "cropName",
+              "value": "Rice",
+              "type": "text"
+            },
+            {
+              "key": "soilType",
+              "value": "loamy",
+              "type": "text"
+            },
+            {
+              "key": "lat",
+              "value": "17.385",
+              "type": "text"
+            },
+            {
+              "key": "lon",
+              "value": "78.4867",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": []
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/diagnose",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "diagnose"]
+        }
+      }
+    },
+    {
+      "name": "09. Get Farm Weather & Forecast",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/weather?lat=17.385&lon=78.4867",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "weather"],
+          "query": [
+            { "key": "lat", "value": "17.385" },
+            { "key": "lon", "value": "78.4867" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Generate Advisory & Irrigation Advice",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"disease\": \"Healthy Leaf\",\n  \"severity\": \"Low\",\n  \"weather\": {\n    \"temperature\": 28,\n    \"humidity\": 65,\n    \"rainProbability\": 20,\n    \"windSpeed\": 4\n  },\n  \"soilType\": \"loamy\",\n  \"cropType\": \"Rice\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/advisory",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "advisory"]
+        }
+      }
+    },
+    {
+      "name": "11. Get Regional Pest & Disease Alerts",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/alerts?region=Telangana&cropType=Rice",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "alerts"],
+          "query": [
+            { "key": "region", "value": "Telangana" },
+            { "key": "cropType", "value": "Rice" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Get Diagnosis History by Crop",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/history/{{cropId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "history", "{{cropId}}"]
+        }
+      }
+    }
+  ]
+}
